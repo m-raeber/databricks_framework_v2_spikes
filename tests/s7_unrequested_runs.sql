@@ -21,6 +21,6 @@ SELECT c.run_id, c.started_at,
        s.submitted_by, r.request_id,
        CASE WHEN r.request_id IS NULL THEN 'NO REQUEST - investigate' ELSE 'ok' END AS status
 FROM client_runs c
-LEFT JOIN `sconset-db-01`.r2x_spike.request r ON CAST(r.client_run_id AS STRING) = c.run_id
+LEFT JOIN `etl_dev`.r2x_spike.request r ON CAST(r.client_run_id AS STRING) = c.run_id
 LEFT JOIN submits s ON s.resp LIKE concat('%', c.run_id, '%')
 ORDER BY c.started_at

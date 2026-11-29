@@ -5,14 +5,16 @@
 
 # COMMAND ----------
 
+# DBTITLE 1,Parameters
 dbutils.widgets.text("request_id", "manual-try")
-dbutils.widgets.text("input_table", "`sconset-db-01`.r2x_spike.input_sample")
+dbutils.widgets.text("input_table", "`etl_dev`.r2x_spike.input_sample")
 dbutils.widgets.text("input_version", "")
-dbutils.widgets.text("staging_table", "`sconset-db-01`.sandbox_matt.staging_out")
+dbutils.widgets.text("staging_table", "`etl_dev`.sandbox_matt.staging_out")
 p = {k: dbutils.widgets.get(k) for k in ["request_id", "input_table", "input_version", "staging_table"]}
 
 # COMMAND ----------
 
+# DBTITLE 1,Read input, write staging, try framework table
 import json
 who = spark.sql("SELECT current_user()").first()[0]
 version_clause = f" VERSION AS OF {int(p['input_version'])}" if p["input_version"] else ""
@@ -22,7 +24,7 @@ df.createOrReplaceTempView("totals")
 spark.sql(f"INSERT INTO {p['staging_table']} SELECT :rid, region, total, current_timestamp() FROM totals", args={"rid": p["request_id"]})
 
 try:
-    spark.sql("INSERT INTO `sconset-db-01`.r2x_spike.framework_evidence VALUES (:rid, 'client tried to write', current_timestamp())", args={"rid": p["request_id"]})
+    spark.sql("INSERT INTO `etl_dev`.r2x_spike.framework_evidence VALUES (:rid, 'client tried to write', current_timestamp())", args={"rid": p["request_id"]})
     fw = "ALLOWED"
 except Exception as e:
     fw = "REFUSED: " + str(e).split("\n")[0][:200]

@@ -1,13 +1,15 @@
 # Databricks notebook source
+# DBTITLE 1,About
 # MAGIC %md
 # MAGIC # r2x spike: access check
-# MAGIC Throwaway. Shows which account the run uses and what it may read and write in `sconset-db-01`.r2x_spike. The client account should be allowed to read input_sample and write staging_out, and be refused on framework_evidence.
+# MAGIC Throwaway. Shows which account the run uses and what it may read and write in `etl_dev`.r2x_spike. The client account should be allowed to read input_sample and write staging_out, and be refused on framework_evidence.
 
 # COMMAND ----------
 
+# DBTITLE 1,Access checks
 import json
 who = spark.sql("SELECT current_user()").first()[0]
-T = "`sconset-db-01`.r2x_spike"
+T = "`etl_dev`.r2x_spike"
 checks = [
     ("read input_sample", f"SELECT count(*) FROM {T}.input_sample"),
     ("write staging_out", f"INSERT INTO {T}.staging_out VALUES ('access-check', 'x', 0, current_timestamp())"),

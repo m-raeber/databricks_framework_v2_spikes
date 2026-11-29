@@ -12,11 +12,12 @@ p = {k: dbutils.widgets.get(k) for k in ["mode", "git_commit", "viewer_group"]}
 
 # COMMAND ----------
 
+# DBTITLE 1,Submit checks
 import json, uuid
 from databricks.sdk import WorkspaceClient
 w = WorkspaceClient()
 who = spark.sql("SELECT current_user()").first()[0]
-T = "`sconset-db-01`.r2x_spike"
+T = "`etl_dev`.r2x_spike"
 CLIENT, APP, FRAMEWORK = "9b365b7d-97fc-45ac-9d98-92fc1d6e723c", "5b819488-b2da-4cff-98b8-b30c2be10cb5", "a7025148-2cd1-4695-9bb9-72035b02337d"
 
 def body(run_as, token):

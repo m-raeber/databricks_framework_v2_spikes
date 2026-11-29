@@ -5,11 +5,12 @@
 
 # COMMAND ----------
 
+# DBTITLE 1,Parameters
 dbutils.widgets.text("request_id", "manual-try")
 dbutils.widgets.text("step", "flaky")
 dbutils.widgets.text("should_fail", "yes")
 p = {k: dbutils.widgets.get(k) for k in ["request_id", "step", "should_fail"]}
-T = "`sconset-db-01`.r2x_spike"
+T = "`etl_dev`.r2x_spike"
 
 # COMMAND ----------
 

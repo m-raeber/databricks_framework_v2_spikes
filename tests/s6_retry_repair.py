@@ -5,10 +5,11 @@
 
 # COMMAND ----------
 
+# DBTITLE 1,Submit client run
 import json, time, uuid
 from databricks.sdk import WorkspaceClient
 w = WorkspaceClient()
-T = "`sconset-db-01`.r2x_spike"
+T = "`etl_dev`.r2x_spike"
 STEPS = "/Users/matt.raeber@integrate-solutions.com/ETL Framework v2/databricks_framework_v2_spikes/tests/s6_steps"
 rid = f"r2x-s6-{uuid.uuid4().hex[:8]}"
 

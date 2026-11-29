@@ -19,11 +19,12 @@ assert bool(p["git_commit"]) != bool(p["git_branch"]), "give exactly one of git_
 
 # COMMAND ----------
 
+# DBTITLE 1,Record request
 import json, uuid
 from databricks.sdk import WorkspaceClient
 from databricks.sdk.service import jobs
 
-T = "`sconset-db-01`.r2x_spike"
+T = "`etl_dev`.r2x_spike"
 w = WorkspaceClient()
 who = spark.sql("SELECT current_user()").first()[0]
 request_id = f"r2x-{p['test_name']}-{uuid.uuid4().hex[:8]}"

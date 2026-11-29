@@ -35,8 +35,8 @@ settings:              # name: default
 sandbox:
   request_id: manual-try
   inputs:
-    sales: {table: "`sconset-db-01`.r2x_spike.input_sample", version: 1}
+    sales: {table: "`etl_dev`.r2x_spike.input_sample", version: 1}
   outputs:
-    totals: "`sconset-db-01`.sandbox_matt.staging_out"
-    counts: "`sconset-db-01`.sandbox_matt.staging_other"
-    big_sales: "`sconset-db-01`.sandbox_matt.staging_big"
+    totals: "`etl_dev`.sandbox_matt.staging_out"
+    counts: "`etl_dev`.sandbox_matt.staging_other"
+    big_sales: "`etl_dev`.sandbox_matt.staging_big"
