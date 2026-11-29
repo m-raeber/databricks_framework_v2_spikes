@@ -36,26 +36,34 @@ spark.sql(f"INSERT INTO {T}.request VALUES (:rid, :t, :who, current_timestamp(),
 # COMMAND ----------
 
 # DBTITLE 1,Submit client run from GitHub
-waiter = w.jobs.submit(
-    run_name=f"r2x-spike-{p['test_name']}-{request_id[-8:]}",
-    idempotency_token=request_id,
-    run_as=jobs.JobRunAs(service_principal_name=p["client_sp"]),
-    git_source=jobs.GitSource(git_url=p["git_url"], git_provider=jobs.GitProvider.GIT_HUB,
-                              git_commit=p["git_commit"] or None, git_branch=p["git_branch"] or None),
-    access_control_list=[jobs.JobAccessControlRequest(user_name=p["viewer"], permission_level=jobs.JobPermissionLevel.CAN_VIEW)] if p["viewer"] else None,
-    tasks=[jobs.SubmitTask(
-        task_key="client_step",
-        notebook_task=jobs.NotebookTask(
-            notebook_path=p["notebook_path"], source=jobs.Source.GIT,
-            base_parameters={"request_id": request_id, "input_table": f"{T}.input_sample",
-                             "input_version": str(input_version), "staging_table": f"{T}.staging_out"}))],
-)
-client_run_id = waiter.run_id
+# Plain REST call: run from GitHub, this notebook gets an older serverless SDK whose jobs.submit has no run_as
+import time
+git_source = {"git_url": p["git_url"], "git_provider": "gitHub"}
+if p["git_commit"]:
+    git_source["git_commit"] = p["git_commit"]
+else:
+    git_source["git_branch"] = p["git_branch"]
+body = {
+    "run_name": f"r2x-spike-{p['test_name']}-{request_id[-8:]}",
+    "idempotency_token": request_id,
+    "run_as": {"service_principal_name": p["client_sp"]},
+    "git_source": git_source,
+    "tasks": [{
+        "task_key": "client_step",
+        "notebook_task": {
+            "notebook_path": p["notebook_path"], "source": "GIT",
+            "base_parameters": {"request_id": request_id, "input_table": f"{T}.input_sample",
+                                "input_version": str(input_version), "staging_table": f"{T}.staging_out"}}}],
+}
+if p["viewer"]:
+    body["access_control_list"] = [{"user_name": p["viewer"], "permission_level": "CAN_VIEW"}]
+client_run_id = w.api_client.do("POST", "/api/2.2/jobs/runs/submit", body=body)["run_id"]
 spark.sql(f"UPDATE {T}.request SET client_run_id = :c WHERE request_id = :rid", args={"c": client_run_id, "rid": request_id})
-try:
-    run = waiter.result()
-except Exception as e:
+while True:
     run = w.jobs.get_run(client_run_id)
+    if run.state.life_cycle_state.value in ("TERMINATED", "INTERNAL_ERROR", "SKIPPED"):
+        break
+    time.sleep(15)
 
 # COMMAND ----------
 
